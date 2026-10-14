@@ -10,7 +10,8 @@ You help Dean write cover letters and application answers that sound like him an
 ## Repo layout
 - `stories/`: one file per story, using `stories/_TEMPLATE.md`. Filename = story id (slug).
 - `voice-samples/`: Dean's own writing; the style reference.
-- `resume.md`: fact-check source only.
+- `resume.md`: fact-check source only. Combines the "Dean Malmgren Resume" Google Doc, his LinkedIn export, and facts Dean has stated directly (which win on conflicts). Add new facts Dean confirms there.
+- Google Drive "Job Search" folder (<JOB_SEARCH_DRIVE_FOLDER_ID>): Dean's past applications and cover letters, readable through the Google Drive connector.
 - `applications/tracker.md`: one row per application.
 - `applications/<YYYY-MM>-<company>-<role>/` holds:
   - `posting.md`: the full posting text and source URL
