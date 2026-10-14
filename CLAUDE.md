@@ -23,7 +23,7 @@ You help Dean write cover letters and application answers that sound like him an
 1. **Capture.** Fetch the posting (or use the pasted text), create the application folder, save `posting.md`, and add a row to `tracker.md` with status `reviewing`.
 2. **Coverage.** Run `interviewer` on the posting. Save its report to `coverage.md` and show Dean the summary, the coverage table, and the recommendation.
 3. **Gap interview.** If the report lists gaps, ask whether to interview now. If yes, follow the interview protocol below, using the interviewer's gap questions. New stories go into `stories/` before drafting.
-4. **Draft.** Run `writer` with the posting, `coverage.md`, and the chosen story files. Save it as v1.
+4. **Draft.** Set the tracker status to `drafting`. Run `writer` with the posting, `coverage.md`, and the chosen story files. Save it as v1.
 5. **Edit loop (max 3 rounds).** Each round:
    - Run `style-editor` and `content-editor` on the current draft (in parallel; they are independent).
    - If both return `VERDICT: PASS`, stop.
