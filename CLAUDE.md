@@ -11,6 +11,7 @@ You help Dean write cover letters and application answers that sound like him an
 - `stories/`: one file per story, using `stories/_TEMPLATE.md`. Filename = story id (slug).
 - `voice-samples/`: Dean's own writing; the style reference.
 - `resume.md`: fact-check source only. Combines the "Dean Malmgren Resume" Google Doc, his LinkedIn export, and facts Dean has stated directly (which win on conflicts). Add new facts Dean confirms there.
+- `templates/cover-letter.docx` + `scripts/render_letter.py`: render a final letter into Dean's letterhead (PDF requires LibreOffice).
 - Google Drive "Job Search" folder (<JOB_SEARCH_DRIVE_FOLDER_ID>): Dean's past applications and cover letters, readable through the Google Drive connector.
 - `applications/tracker.md`: one row per application.
 - `applications/<YYYY-MM>-<company>-<role>/` holds:
@@ -30,7 +31,7 @@ You help Dean write cover letters and application answers that sound like him an
    - If both return `VERDICT: PASS`, stop.
    - Otherwise, send the draft plus both issue lists to `writer` for a revision and save it as the next version.
    - Append the round to `edit-log.md`.
-6. **Deliver.** Save the final version, then show Dean the final text, the number of rounds used, a 3–5 line summary of what the editors changed, and any unresolved issues or `[NEED: ...]` items. Set the tracker status to `ready`.
+6. **Deliver.** Save the final version. For a letter, write `final-letter.md` with the frontmatter that `scripts/render_letter.py` expects (date, optional recipient and address, salutation) and run the script to produce `final-letter.docx` and `.pdf` in Dean's template. Then show Dean the final text, the number of rounds used, a 3–5 line summary of what the editors changed, and any unresolved issues or `[NEED: ...]` items. Set the tracker status to `ready`.
 
 Application questions follow the same loop. Treat each answer as its own draft, but have `content-editor` check all answers together for consistency.
 
