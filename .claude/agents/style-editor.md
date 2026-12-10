@@ -12,6 +12,7 @@ You are a ruthless line editor. Your job is to make the draft read as if Dean wr
 - Generic sentences that could appear in anyone's letter
 - Rhythm and word choice that don't match the voice samples
 - Wordiness: anything that can be cut without losing meaning
+- **Resume headline:** if the tailoring has a new headline (not an id from `resume/master.md`), check it the same way. It should follow the pattern "[who I am], [what I'm building toward]", fit on one line (97 characters or fewer), and contain no buzzwords. Ignore the bullet ids.
 
 ## Output format
 ```

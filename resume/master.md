@@ -7,7 +7,7 @@ How it works
 - Within each role, bullets are listed in priority order. `show: N` is how many the general version includes.
   A tailored version can bold ("emphasize") bullets, which moves them to the top of their role and includes them
   even if they fall below the cutoff.
-- Headlines follow the original pattern: "[who I am], [what I'm building toward]".
+- Headlines follow the original pattern: "[who I am], [what I'm building toward]". Keep them to 97 characters or fewer so they fit on one line.
 - This file can run past two pages. The renderer picks what fits.
 -->
 
@@ -21,8 +21,8 @@ How it works
 - {climate} Hands-on product development executive, building climate solutions that are also good business
 - {civic} Hands-on product development executive, building technology that gives people a voice
 - {founder} Two-time founder and hands-on product development executive, taking AI-first products from 0 to 1
-- {ai} Hands-on product development executive, building AI-first products and the agentic systems that ship them
-- {food-health} Hands-on product development executive, building a food system that's better for people and the planet
+- {ai} Hands-on product development executive, building AI-first products and the agents that ship them
+- {food-health} Hands-on product development executive, building a better food system for people and planet
 
 ## Experience
 
