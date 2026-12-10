@@ -3,8 +3,8 @@
 
 Usage: python3 scripts/render_resume.py <tailoring file>
 
-    python3 scripts/render_resume.py resume/general.md
-    python3 scripts/render_resume.py applications/<folder>/resume.md
+    python3 scripts/render_resume.py workspace/resume-general/resume.md
+    python3 scripts/render_resume.py workspace/applications/<folder>/resume.md
 
 The tailoring file is frontmatter only:
 
@@ -23,6 +23,7 @@ one at a time from the bottom of the resume up (cycling through roles), until it
 Outputs Dean-Malmgren-Resume.docx (and .pdf) next to the tailoring file. Standard library only.
 """
 
+import os
 import re
 import shutil
 import subprocess
@@ -35,6 +36,8 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parent.parent
 MASTER = ROOT / "resume" / "master.md"
 TEMPLATE = ROOT / "templates" / "resume.docx"
+WORKSPACE = Path(os.environ.get("APPLICATION_WORKSPACE", ROOT / "workspace"))
+CONTACT = WORKSPACE / "contact.md"  # private: pronouns, location, phone, email, links
 OUTPUT_NAME = "Dean-Malmgren-Resume"
 HYPERLINK = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"
 
@@ -82,6 +85,17 @@ def parse_master(path):
             key, value = line.split(":", 1)
             master["contact"][key.strip()] = value.strip()
     return master
+
+
+def load_contact(master):
+    """Overlay private contact details (key: value lines) from the workspace onto anything in the master."""
+    if not CONTACT.exists():
+        print(f"warning: {CONTACT} not found; the resume header will have no contact details")
+        return
+    for line in CONTACT.read_text().splitlines():
+        m = re.match(r"^([a-z]+):\s*(.+)$", line.strip())
+        if m:
+            master["contact"][m.group(1)] = m.group(2).strip()
 
 
 def parse_tailoring(path):
@@ -250,6 +264,7 @@ def page_count(pdf):
 
 def render(tailoring_path):
     master = parse_master(MASTER)
+    load_contact(master)
     t = parse_tailoring(tailoring_path)
     headline = master["headlines"].get(t["headline"], t["headline"])
     sections = select(master, t)

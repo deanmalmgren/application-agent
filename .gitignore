@@ -1,0 +1,10 @@
+# Private data mirrored from Google Drive (see CLAUDE.md, "Public code, private data")
+workspace/
+.env
+.secrets
+
+# Local tooling
+__pycache__/
+.claude/worktrees/
+.claude/settings.local.json
+.DS_Store

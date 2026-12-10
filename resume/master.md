@@ -1,8 +1,9 @@
 <!--
-Dean's master resume: the source of truth for every rendered resume, the Google Doc, and LinkedIn.
+Dean's master resume: the source of truth for every rendered resume and for LinkedIn.
 
 How it works
-- Every fact here traces to resume.md or a file in stories/. The source is noted at the end of each section.
+- Every fact here traces to the private fact sheet (workspace/resume.md) or a story (workspace/stories/). The source is noted at the end of each section.
+- Contact details are not here: the renderer reads them from workspace/contact.md, which stays private.
 - Each bullet starts with an {id}. Per-application tailoring refers to these ids.
 - Within each role, bullets are listed in priority order. `show: N` is how many the general version includes.
   A tailored version can bold ("emphasize") bullets, which moves them to the top of their role and includes them
@@ -12,7 +13,6 @@ How it works
 -->
 
 # Dean Malmgren
-
 
 ## Headlines
 

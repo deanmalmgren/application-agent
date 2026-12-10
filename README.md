@@ -1,16 +1,43 @@
 # application-agent
 
-Cover letters and application answers built from a reusable story bank, with a writer and two independent editors.
+A small team of Claude Code agents that helps me write cover letters, application answers, and tailored resumes that sound like me and are grounded in things I actually did.
 
-## Setup
-1. Create a **private** GitHub repo and push this folder to it.
-2. Add your resume to `resume.md` (used only for fact-checking, never as an outline).
-3. Drop 3–5 things you've written and like into `voice-samples/` (emails, posts, an old letter).
-4. Open the repo in Claude Code and run `/interview` a few times to seed `stories/`.
+I built it for my own job search. It's public to show, rather than tell, how I work with agentic systems. My stories, applications, and contact details live in a private Google Drive folder, not in this repo.
 
-## Daily use
-- `/apply <job URL or pasted posting>`: coverage check, then the gap interview if needed, then a draft and the edit loop
-- `/interview`: general story intake, no posting needed
-- `/interview <theme>`: targeted intake, e.g. `/interview managing a failing project`
+## How it works
 
-If a posting URL is behind a login (LinkedIn often is), paste the posting text instead.
+`/apply <posting>` runs one application end to end:
+
+1. **Capture**: save the posting and add it to the tracker.
+2. **Coverage**: the `interviewer` agent reads the posting like an executive recruiter, ranks the 5–7 things the role really needs, maps each to my best stories, and rates coverage strictly.
+3. **Gap interview**: for anything the stories don't cover, Claude interviews me one question at a time and saves a new story only after I approve it.
+4. **Draft**: the `writer` agent drafts the letter (or answers) from the lead stories, plus a resume tailoring: a headline and the bullets to emphasize, chosen to make the same argument as the letter.
+5. **Edit loop** (up to 3 rounds): two independent editors review every draft in parallel. `style-editor` checks voice against my published writing and hunts AI-sounding prose. `content-editor` fact-checks every claim against the story bank and asks whether the letter could be sent to a different company with only the name swapped.
+6. **Deliver**: render the letter into my letterhead and the resume into an ATS-safe template, as Word and PDF, and push it all to Drive.
+
+The rules that make it trustworthy:
+- **No invented facts.** Every claim traces to a story file or a fact sheet. Missing facts become `[NEED: ...]` and the agent asks me.
+- **A letter argues fit; it doesn't recap the resume.**
+- **The resume is tailored, not rewritten.** [`resume/master.md`](resume/master.md) holds every bullet once, in priority order. A tailoring only picks the headline and which bullets to bold; [`scripts/render_resume.py`](scripts/render_resume.py) then trims the lowest-priority bullets until it fits on two pages.
+- **I review and submit everything myself.**
+
+## Layout
+
+| Path | What |
+|---|---|
+| [`CLAUDE.md`](CLAUDE.md) | The orchestrator's instructions: workflow, interview protocol, sync rules |
+| [`.claude/agents/`](.claude/agents/) | `interviewer`, `writer`, `style-editor`, `content-editor` |
+| [`.claude/commands/`](.claude/commands/) | `/apply`, `/interview`, `/sync` |
+| [`resume/`](resume/) | The master resume and paste-ready LinkedIn text |
+| [`scripts/`](scripts/) | Resume and letter renderers (Word → PDF via LibreOffice), Drive sync bookkeeping |
+| [`stories/_TEMPLATE.md`](stories/_TEMPLATE.md), [`examples/`](examples/) | The story format, and three real stories |
+
+## Public code, private data
+
+Everything personal lives in a Google Drive folder and is mirrored into a git-ignored `workspace/` folder during a session. Claude pulls at the start, pushes after every step, and checks Drive's modified time before overwriting anything, so an edit made elsewhere isn't silently lost. The Google Drive connector works the same from my laptop, the web, and my phone.
+
+## Using it yourself
+
+1. Fork it and replace `resume/master.md` with your own.
+2. Make a Drive folder with `stories/`, `voice-samples/`, `applications/`, a fact sheet (`resume.md`), `contact.md`, and your letter template; connect Google Drive in Claude; and point the folder ID in `CLAUDE.md` at it.
+3. Run `/interview` a few times to seed your story bank, then `/apply` with a job posting.

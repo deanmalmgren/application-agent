@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render a final cover letter (markdown) into Dean's .docx template, and to PDF if LibreOffice is installed.
 
-Usage: python3 scripts/render_letter.py applications/<folder>/final-letter.md
+Usage: python3 scripts/render_letter.py workspace/applications/<folder>/final-letter.md
 
 The input file has simple frontmatter followed by body paragraphs separated by blank lines:
 
@@ -19,6 +19,7 @@ The input file has simple frontmatter followed by body paragraphs separated by b
 Outputs <same name>.docx (and .pdf) next to the input file. Standard library only.
 """
 
+import os
 import re
 import shutil
 import subprocess
@@ -27,7 +28,9 @@ import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "cover-letter.docx"
+ROOT = Path(__file__).resolve().parent.parent
+# The letterhead holds Dean's address, phone, and signature, so the template lives in the private workspace.
+TEMPLATE = Path(os.environ.get("APPLICATION_WORKSPACE", ROOT / "workspace")) / "cover-letter.docx"
 PARA_RE = re.compile(r"<w:p[ >].*?</w:p>", re.S)
 
 # Indexes of the template's paragraphs (see templates/README.md).
