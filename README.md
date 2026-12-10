@@ -1,5 +1,7 @@
 # application-agent
 
+[![checks](https://github.com/deanmalmgren/application-agent/actions/workflows/checks.yml/badge.svg)](https://github.com/deanmalmgren/application-agent/actions/workflows/checks.yml)
+
 A small team of Claude Code agents that helps me write cover letters, application answers, and tailored resumes that sound like me and are grounded in things I actually did.
 
 I built it for my own job search. It's public to show, rather than tell, how I work with agentic systems. My stories, applications, and contact details live in a private Google Drive folder, not in this repo.
@@ -31,13 +33,14 @@ The rules that make it trustworthy:
 | [`resume/`](resume/) | The master resume and paste-ready LinkedIn text |
 | [`scripts/`](scripts/) | Resume and letter renderers (Word → PDF via LibreOffice), Drive sync bookkeeping |
 | [`stories/_TEMPLATE.md`](stories/_TEMPLATE.md), [`examples/`](examples/) | The story format, and three real stories |
+| [`tests/`](tests/), [`scripts/check.py`](scripts/check.py) | Unit tests, plus structure and privacy checks run by a pre-commit hook and GitHub Actions |
 
 ## Public code, private data
 
-Everything personal lives in a Google Drive folder and is mirrored into a git-ignored `workspace/` folder during a session. Claude pulls at the start, pushes after every step, and checks Drive's modified time before overwriting anything, so an edit made elsewhere isn't silently lost. The Google Drive connector works the same from my laptop, the web, and my phone.
+Everything personal lives in a Google Drive folder (its ID comes from an environment variable, never the repo) and is mirrored into a git-ignored `workspace/` folder during a session. Claude pulls at the start, pushes after every step, and checks Drive's modified time before overwriting anything, so an edit made elsewhere isn't silently lost. The Google Drive connector works the same from my laptop, the web, and my phone. A pre-commit hook blocks phone numbers, email addresses, and a private deny-list of names from ever reaching this repo.
 
 ## Using it yourself
 
 1. Fork it and replace `resume/master.md` with your own.
-2. Make a Drive folder with `stories/`, `voice-samples/`, `applications/`, a fact sheet (`resume.md`), `contact.md`, and your letter template; connect Google Drive in Claude; and point the folder ID in `CLAUDE.md` at it.
+2. Make a Drive folder with `stories/`, `voice-samples/`, `applications/`, a fact sheet (`resume.md`), `contact.md` (see the placeholders in `templates/cover-letter.docx`), and `signature.png`. Connect Google Drive in Claude, and put the folder's ID in `.env` (see `.env.example`) or your Claude Code environment's variables.
 3. Run `/interview` a few times to seed your story bank, then `/apply` with a job posting.

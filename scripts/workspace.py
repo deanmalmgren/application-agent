@@ -4,6 +4,9 @@
 Claude moves the files with the Google Drive connector. This script only tracks state, so it knows what to push
 and can catch a conflicting edit made in Drive since we last synced.
 
+    python3 scripts/workspace.py root
+        The Drive folder ID that holds the private data, from $JOB_SEARCH_DRIVE_FOLDER_ID or .env.
+
     python3 scripts/workspace.py status
         Files that are new or changed locally since they were last pulled or pushed (these need a push),
         and files the manifest knows about that are missing locally (these need a pull).
@@ -32,6 +35,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE = Path(os.environ.get("APPLICATION_WORKSPACE", ROOT / "workspace"))
 MANIFEST = WORKSPACE / ".drive-manifest.json"
+ROOT_ENV = "JOB_SEARCH_DRIVE_FOLDER_ID"
+
+
+def drive_root():
+    """The private Drive folder ID: from the environment (Claude Code on the web) or .env (local). Never committed."""
+    value = os.environ.get(ROOT_ENV)
+    env_file = ROOT / ".env"
+    if not value and env_file.exists():
+        for line in env_file.read_text().splitlines():
+            key, _, val = line.partition("=")
+            if key.strip() == ROOT_ENV:
+                value = val.strip().strip('"\'')
+    if not value:
+        sys.exit(f"{ROOT_ENV} is not set. Put it in .env (see .env.example) or in the Claude Code environment's "
+                 "variables, then try again.")
+    return value
 
 
 def load():
@@ -71,6 +90,9 @@ def main(argv):
     if not argv:
         sys.exit(__doc__)
     cmd, args = argv[0], argv[1:]
+    if cmd == "root":
+        print(drive_root())
+        return
     m = load()
     if cmd == "status":
         status(m)

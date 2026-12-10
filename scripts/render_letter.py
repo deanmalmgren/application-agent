@@ -29,8 +29,13 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
-# The letterhead holds Dean's address, phone, and signature, so the template lives in the private workspace.
-TEMPLATE = Path(os.environ.get("APPLICATION_WORKSPACE", ROOT / "workspace")) / "cover-letter.docx"
+TEMPLATE = ROOT / "templates" / "cover-letter.docx"
+# The letterhead's {{name}}, {{address}}, ... placeholders and the signature image come from the private workspace.
+WORKSPACE = Path(os.environ.get("APPLICATION_WORKSPACE", ROOT / "workspace"))
+CONTACT = WORKSPACE / "contact.md"
+SIGNATURE = WORKSPACE / "signature.png"
+SIGNATURE_PART = "word/media/image2.png"
+TOKEN_RE = re.compile(r"\{\{(\w+)\}\}")
 PARA_RE = re.compile(r"<w:p[ >].*?</w:p>", re.S)
 
 # Indexes of the template's paragraphs (see templates/README.md).
@@ -78,7 +83,23 @@ def fill(paragraph, text):
     return head + run + "</w:p>"
 
 
-def render(src):
+def load_contact():
+    if not CONTACT.exists():
+        sys.exit(f"{CONTACT} not found; pull the workspace from Drive first (see CLAUDE.md)")
+    return {m.group(1): m.group(2).strip()
+            for m in re.finditer(r"^([a-z_]+):[ \t]*(.+)$", CONTACT.read_text(), re.M)}
+
+
+def fill_tokens(text, contact, escape_xml=True):
+    def sub(m):
+        if m.group(1) not in contact:
+            sys.exit(f"{CONTACT} has no '{m.group(1)}:' line, which the letter template needs")
+        value = contact[m.group(1)]
+        return escape(value) if escape_xml else value
+    return TOKEN_RE.sub(sub, text)
+
+
+def render(src, pdf=True):
     meta, body = parse(src)
     with zipfile.ZipFile(TEMPLATE) as z:
         parts = {name: z.read(name) for name in z.namelist()}
@@ -100,7 +121,14 @@ def render(src):
 
     start = xml.index(ps[DATE])
     end = xml.index(ps[SIGNOFF]) + len(ps[SIGNOFF])
-    parts["word/document.xml"] = (xml[:start] + "".join(new) + xml[end:]).encode()
+    contact = load_contact()
+    parts["word/document.xml"] = fill_tokens(xml[:start] + "".join(new) + xml[end:], contact).encode()
+    rels = "word/_rels/document.xml.rels"
+    parts[rels] = fill_tokens(parts[rels].decode(), contact).encode()
+    if SIGNATURE.exists():
+        parts[SIGNATURE_PART] = SIGNATURE.read_bytes()
+    else:
+        print(f"note: {SIGNATURE} not found; the letter has no signature image")
 
     docx = src.with_suffix(".docx")
     with zipfile.ZipFile(docx, "w", zipfile.ZIP_DEFLATED) as z:
@@ -108,6 +136,8 @@ def render(src):
             z.writestr(name, data)
     print(f"wrote {docx}")
 
+    if not pdf:
+        return docx
     soffice = shutil.which("soffice") or "/Applications/LibreOffice.app/Contents/MacOS/soffice"
     if Path(soffice).exists():
         subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(docx.parent), str(docx)],

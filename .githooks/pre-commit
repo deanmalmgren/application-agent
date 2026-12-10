@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Refuse commits that would leak private data or break the resume/story formats.
+# Enabled per clone with: git config core.hooksPath .githooks  (the SessionStart hook does this automatically)
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+if ! python3 scripts/check.py --staged; then
+  echo
+  echo "pre-commit: fix the problems above, or remove the private details, before committing."
+  exit 1
+fi

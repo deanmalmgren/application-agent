@@ -16,7 +16,7 @@ This repo is public. Everything personal lives in Dean's Google Drive and is mir
 - `resume/master.md`: the master resume, the source of truth for resume wording, LinkedIn, and every rendered resume. Bullets carry `{ids}`, sit in priority order within each role, and `show: N` sets how many the general version uses. Headline variants are listed at the top. Contact details are not in it.
 - `resume/linkedin.md`: paste-ready LinkedIn text. When a master bullet changes, update it too and tell Dean which LinkedIn section to change.
 - `scripts/render_resume.py` + `templates/resume.docx`: render a resume from the master plus a tailoring file, trimming low-priority bullets until it fits the page limit (default 2). See the script's docstring for the tailoring format. PDF requires LibreOffice.
-- `scripts/render_letter.py`: render a final letter into Dean's letterhead (the template itself is private, in the workspace).
+- `scripts/render_letter.py` + `templates/cover-letter.docx`: render a final letter into Dean's letterhead. The template's `{{name}}`, `{{address}}`, … placeholders are filled from `workspace/contact.md`, and the signature from `workspace/signature.png`.
 - `scripts/workspace.py`: sync bookkeeping (see below).
 - `stories/_TEMPLATE.md`: the story format. `examples/`: a few of Dean's stories, published on purpose.
 
@@ -24,7 +24,7 @@ This repo is public. Everything personal lives in Dean's Google Drive and is mir
 - `stories/`: one file per story, using `stories/_TEMPLATE.md`. Filename = story id (slug).
 - `voice-samples/`: Dean's own writing; the style reference.
 - `resume.md`: the fact sheet, for fact-checking only. Facts Dean has stated directly win on conflicts. Add new facts Dean confirms there.
-- `contact.md`: contact details for the resume header. `cover-letter.docx`: the letterhead template.
+- `contact.md`: contact details for the resume header and the letterhead. `signature.png`: the signature on letters. `private-terms.txt`: the deny-list `scripts/check.py` uses to keep private names out of the repo; add to it whenever a new company, person, or confidential detail comes up.
 - `resume-general/`: settings for the general resume and its rendered PDF.
 - `applications/tracker.md`: one row per application.
 - `applications/<YYYY-MM>-<company>-<role>/` holds:
@@ -37,10 +37,15 @@ This repo is public. Everything personal lives in Dean's Google Drive and is mir
 
 Older applications and cover letters from before this repo also sit in the "Job Search" folder, readable through the connector.
 
-## Workspace and Drive sync
-Drive is the only durable copy of the private data; `workspace/` is a scratch mirror that disappears with a cloud session. The private data sits at the top of Dean's Drive "Job Search" folder (id `<JOB_SEARCH_DRIVE_FOLDER_ID>`), laid out exactly like `workspace/`: `stories/`, `voice-samples/`, `resume-general/`, `applications/`, and the files `resume.md`, `contact.md`, `cover-letter.docx`. The same folder also holds Dean's older, hand-made job-search files: never sync, change, or delete those. `workspace/.drive-manifest.json` records Drive folder IDs and, per file, its Drive ID, Drive modifiedTime, and local hash at last sync.
+## Checks
+- `python3 scripts/check.py`: structure (master ids, `show:` counts, headline length, LinkedIn text matching the master, story front matter and sections, tracker statuses, tailoring ids) and privacy (phone numbers, emails, `.env` values, and `workspace/private-terms.txt` in tracked files). Run it after changing the master, LinkedIn text, stories, or tailorings, and fix what it reports.
+- `python3 -m unittest discover -s tests -t .`: tests for the scripts. Run them after changing anything in `scripts/` or `templates/`.
+- The pre-commit hook in `.githooks/` runs `check.py --staged` and blocks leaks; the SessionStart hook enables it in every checkout. GitHub Actions runs both on every push. Never bypass the hook with `--no-verify`.
 
-- **Pull at the start of every session** that touches private data: `stories/`, `voice-samples/`, `resume-general/`, the three top-level files, and `applications/tracker.md`. For an application, also pull its folder. To pull a folder, list it with `search_files` (`parentId = '<folder id>'`; results come 5 per page, so follow `nextPageToken`), download each file with `download_file_content`, copy the saved file into place with `cp`, then `python3 scripts/workspace.py record <path> <id> <modifiedTime>`. If the manifest is missing, start one with the folder IDs (list the Job Search folder's subfolders) and record each file as you pull it.
+## Workspace and Drive sync
+Drive is the only durable copy of the private data; `workspace/` is a scratch mirror that disappears with a cloud session. The private data sits at the top of Dean's Drive "Job Search" folder, laid out exactly like `workspace/`: `stories/`, `voice-samples/`, `resume-general/`, `applications/`, and the files `resume.md`, `contact.md`, `signature.png`, `private-terms.txt`. Get the folder's ID with `python3 scripts/workspace.py root`, which reads `JOB_SEARCH_DRIVE_FOLDER_ID` from the environment (set in the Claude Code environment's variables for web and phone sessions) or from the git-ignored `.env` (local). Never write the ID into a tracked file. If it isn't set, ask Dean to set it. The same folder also holds Dean's older, hand-made job-search files: never sync, change, or delete those. `workspace/.drive-manifest.json` records Drive folder IDs and, per file, its Drive ID, Drive modifiedTime, and local hash at last sync.
+
+- **Pull at the start of every session** that touches private data: `stories/`, `voice-samples/`, `resume-general/`, the top-level files, and `applications/tracker.md`. For an application, also pull its folder. To pull a folder, list it with `search_files` (`parentId = '<folder id>'`; results come 5 per page, so follow `nextPageToken`), download each file with `download_file_content`, copy the saved file into place with `cp`, then `python3 scripts/workspace.py record <path> <id> <modifiedTime>`. If the manifest is missing, start one with the folder IDs (list the Job Search folder's subfolders) and record each file as you pull it.
 - **Push after every step that changes a file** (a story approved, coverage saved, each draft and edit round, delivery, tracker updates). `python3 scripts/workspace.py status` lists what's new or changed.
   - New file: `create_file` in the folder from `workspace.py folder <dir>` (create the folder first if it has none, then `record-folder`), with `disableConversionToGoogleType: true`, the right `contentMimeType`, and the content passed as a file reference (`sha256:<hash>:<absolute path>`).
   - Changed file: get its current Drive metadata (`get_file_metadata` with the ID from the manifest, or search by title in its folder) and run `workspace.py check <path> <modifiedTime>`. If it says CONFLICT, someone changed it in Drive: pull it and merge both sets of changes first. Then replace it: the connector can't rewrite a file's content in place, so upload the new version with `create_file` (as for a new file) and `trash_file` the old one. The trashed copy stays restorable for 30 days.
