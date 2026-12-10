@@ -45,7 +45,8 @@ def parse(path):
         if ":" in line:
             key, value = line.split(":", 1)
             meta[key.strip()] = value.strip()
-    body = [" ".join(p.split()) for p in re.split(r"\n\s*\n", m.group(2).strip()) if p.strip()]
+    # Collapse ordinary whitespace only, so non-breaking spaces (U+00A0) survive.
+    body = [re.sub(r"[ \t\r\n]+", " ", p).strip() for p in re.split(r"\n\s*\n", m.group(2).strip()) if p.strip()]
     for key in ("date", "salutation"):
         if not meta.get(key):
             sys.exit(f"{path}: frontmatter needs '{key}'")
