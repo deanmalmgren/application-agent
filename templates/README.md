@@ -1,3 +1,5 @@
 `cover-letter.docx` is a Word export of the "Climate Cover Letter Template" Google Doc (1OiYsraEzm9RniPhKvrGNw9kPGqlFn4vsvbQHp5Zlnbc). It has the fonts and signature image embedded.
 
 `scripts/render_letter.py` fills it by paragraph position, so if you change the template's layout, re-export it and check the index constants at the top of the script. Magenta text in the template marks the fill-in spots.
+
+`resume.docx` is the single-column, ATS-safe resume template. It reuses the letter's embedded fonts (Merriweather, Lato, Open Sans) and colors, and defines named styles: Resume Name, Resume Headline, Resume Contact, Resume Section, Resume Role, Resume Bullet, plus character styles Resume Org, Resume Dates, and Resume Link. `scripts/render_resume.py` replaces the whole body and keeps the styles, so you can restyle it freely in Word (change a style, not individual text). Avoid tables, text boxes, columns, and headers/footers for content: applicant-tracking systems often scramble or drop them.
