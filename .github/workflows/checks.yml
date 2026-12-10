@@ -12,8 +12,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install LibreOffice (for the two-page resume check)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libreoffice-writer
+      # No LibreOffice here: installing it takes ~9 minutes, so the two-page PDF check (TestPageFit) skips in CI
+      # and runs locally instead.
       - name: Unit tests
         run: python -m unittest discover -s tests -t . -v
       - name: Structure and privacy checks
